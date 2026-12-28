@@ -73,6 +73,125 @@ function esc(value) {
   }[char]));
 }
 
+const COLOR_TONES = [
+  ["total black", "#1a1a1a"],
+  ["black shell", "#1c1c1c"],
+  ["black carbon", "#2b2b2b"],
+  ["sblack", "#1f1f1f"],
+  ["матчерн", "#222222"],
+  ["муар черн", "#1a1a1a"],
+  ["букле черн", "#1c1c1c"],
+  ["черн", "#1a1a1a"],
+  ["black", "#1c1c1c"],
+  ["wenge", "#3b2a22"],
+  ["венге", "#3b2a22"],
+  ["шоколад", "#4a2f24"],
+  ["cappuccino", "#8b6a4f"],
+  ["latte", "#c4a882"],
+  ["cream", "#ead9b8"],
+  ["молочн", "#efe6d4"],
+  ["ivory", "#f3ead6"],
+  ["слонов", "#f3ead6"],
+  ["жемчуг", "#ece6dc"],
+  ["snow", "#f3f1ec"],
+  ["super white", "#fafafa"],
+  ["bianco", "#f4f1ea"],
+  ["ash white", "#eceae4"],
+  ["white", "#f6f3ee"],
+  ["бел", "#f6f3ee"],
+  ["grey", "#9a9690"],
+  ["gray", "#9a9690"],
+  ["сер", "#8e8a84"],
+  ["graphite", "#4a4c4e"],
+  ["графит", "#4a4c4e"],
+  ["антрацит", "#3a3d40"],
+  ["stormy", "#6d7276"],
+  ["slate", "#6a6e72"],
+  ["nordic oak", "#c4b49a"],
+  ["golden oak", "#c4a05a"],
+  ["dark oak", "#5c4030"],
+  ["brown oak", "#6b4a32"],
+  ["real oak", "#b08958"],
+  ["natur oak", "#b8956a"],
+  ["milk oak", "#d8c4a4"],
+  ["organic oak", "#a67c52"],
+  ["original oak", "#b08958"],
+  ["thermo oak", "#8a623c"],
+  ["oak", "#b08958"],
+  ["дуб", "#b08958"],
+  ["орех", "#6b4428"],
+  ["almon", "#8d6a45"],
+  ["pecan", "#8a5a32"],
+  ["вишня", "#7a3b2e"],
+  ["медов", "#c4923a"],
+  ["виски", "#8a5a28"],
+  ["макоре", "#8a4a32"],
+  ["антик медн", "#8a5a38"],
+  ["антик серебр", "#9aa0a4"],
+  ["антик", "#7a5a40"],
+  ["медн", "#b87333"],
+  ["мед", "#b87333"],
+  ["бронз", "#8c6239"],
+  ["золот", "#c6a15b"],
+  ["gold", "#c6a15b"],
+  ["хром", "#c5c8cc"],
+  ["chrome", "#c5c8cc"],
+  ["никел", "#b7b3aa"],
+  ["nickel", "#b7b3aa"],
+  ["алюмин", "#c8ccd0"],
+  ["inox", "#c0c4c8"],
+  ["серебр", "#c0c4c8"],
+  ["цинк", "#9aa0a4"],
+  ["бетон", "#9b9892"],
+  ["beton", "#9b9892"],
+  ["look art", "#cfc6b8"],
+  ["riviera", "#d5dde0"],
+  ["clay", "#b7a394"],
+  ["casablanca", "#e8e0d2"],
+  ["букле графит", "#4a4c4e"],
+  ["шагрень бел", "#f0eeea"],
+  ["старк", "#3a3d40"],
+  ["бежев", "#d8c4a4"],
+  ["желт", "#d4b44a"],
+  ["коричнев", "#6b4428"],
+  ["грунт", "#cfc6b8"],
+  ["без отделки", "#d9d0c3"],
+  ["лунный", "#d8d4cc"],
+  ["ясень", "#c2b49a"],
+  ["лак", "#c4a574"],
+];
+
+function fallbackTone(text) {
+  let hash = 0;
+  for (const char of text) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return `hsl(${20 + (hash % 36)} 26% 58%)`;
+}
+
+function toneFor(part) {
+  const key = String(part || "").toLowerCase().replace(/\s+/g, " ").trim();
+  if (!key) return "#d9d0c3";
+  const hit = COLOR_TONES.find(([name]) => key.includes(name));
+  return hit ? hit[1] : fallbackTone(key);
+}
+
+function colorParts(color) {
+  return String(color || "").split("/").map((part) => part.trim()).filter(Boolean).slice(0, 3);
+}
+
+function swatchHtml(color) {
+  const parts = colorParts(color);
+  if (!parts.length) return "";
+  const dots = parts.map((part) => `<span class="swatch" style="background:${toneFor(part)}" title="${esc(part)}"></span>`).join("");
+  return `<p class="swatch-line"><span class="swatches" aria-hidden="true">${dots}</span><span>${esc(color)}</span></p>`;
+}
+
+function cardMeta(product) {
+  if (product.color) return swatchHtml(product.color);
+  const path = categoryPath(product);
+  const label = path[path.length - 1] || path[0] || "";
+  return label ? `<p class="muted">${esc(label)}</p>` : "";
+}
+
 const FINISH = {
   "Эко Шпон": "экошпон",
   "ПЭТ": "ПЭТ",
@@ -219,7 +338,7 @@ function renderGrid() {
       </div>
       <div class="card-body">
         <h3>${esc(product.title)}</h3>
-        <p class="blurb">${esc(describe(product))}</p>
+        ${cardMeta(product)}
         ${priceHtml(product.price, product.old, product.from)}
         <div class="card-actions">
           <button class="btn btn-ghost" type="button" data-open="${product.id}">Подробнее</button>
@@ -246,7 +365,7 @@ function hitCard(item) {
       </button>
       <div class="hit-body">
         <h3>${esc(product.title)}</h3>
-        <p class="blurb">${esc(describe(product))}</p>
+        ${cardMeta(product)}
         ${priceHtml(product.price, product.old, product.from)}
         <button class="btn btn-primary" type="button" data-add="${product.id}">В корзину</button>
       </div>
@@ -373,6 +492,7 @@ function openProduct(id) {
     <div>
       <p class="eyebrow">${esc(product.sku || "BRAVO")}</p>
       <h2>${esc(product.title)}</h2>
+      ${product.color ? swatchHtml(product.color) : ""}
       <p class="about">${esc(describe(product))}</p>
       <p id="product-price" style="margin-top:14px">${priceHtml(options[0] ? options[0].p : product.price, options[0] ? options[0].old : product.old, !options.length && product.from)}</p>
       ${options.length ? `<div class="sizes" id="sizes">${sizes}</div>` : ""}
@@ -641,7 +761,10 @@ document.querySelectorAll("[data-close]").forEach((button) => {
 const hero = products.find((product) => product.sku === "169-1300" && product.img) || products.find((product) => product.img);
 if (hero && els.heroPhoto && els.heroCaption) {
   els.heroPhoto.src = hero.img;
-  els.heroCaption.textContent = `${hero.title}${hero.color ? " · " + hero.color : ""} · ${hero.from ? "от " : ""}${rub(hero.price)}`;
+  const heroSwatch = hero.color
+    ? `<span class="swatches" aria-hidden="true">${colorParts(hero.color).map((part) => `<span class="swatch" style="background:${toneFor(part)}"></span>`).join("")}</span>`
+    : "";
+  els.heroCaption.innerHTML = `${heroSwatch}<span>${esc(hero.title)}${hero.color ? " · " + esc(hero.color) : ""} · ${hero.from ? "от " : ""}${rub(hero.price)}</span>`;
 }
 const themeToggle = document.querySelector("#theme-toggle");
 
