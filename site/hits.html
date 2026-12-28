@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Берут чаще всего — ЛИДЕР, двери BRAVO в Воронеже</title>
+  <meta name="description" content="Рейтинг входных и межкомнатных дверей BRAVO, которые берут чаще всего. Заказ и обратная связь компании ЛИДЕР в Воронеже.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    try {
+      if (localStorage.getItem("lider-theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch (error) {}
+  </script>
+</head>
+<body data-page="hits">
+  <header class="header">
+    <a class="logo" href="index.html">
+      <span class="logo-mark" aria-hidden="true"></span>
+      <span>
+        <strong>ЛИДЕР</strong>
+        <small>двери в Воронеже</small>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">Начало</a>
+      <a href="hits.html" aria-current="page">Берут чаще всего</a>
+      <a href="index.html#catalog">Каталог</a>
+      <a href="index.html#how">Как заказать</a>
+      <a href="index.html#measure">Замер</a>
+      <a href="index.html#contacts">Контакты</a>
+    </nav>
+    <div class="header-actions">
+      <a class="phone" href="tel:+79775951119">8 977 595-11-19</a>
+      <button class="cart-btn" type="button" id="open-cart">
+        Корзина
+        <span id="cart-count">0</span>
+      </button>
+      <button class="theme-btn" type="button" id="theme-toggle" aria-label="Включить тёмную тему" title="Тёмная тема">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M16.4 13.2A7 7 0 0 1 10.8 4a7.2 7.2 0 1 0 8.4 9.2 6.8 6.8 0 0 1-2.8 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hits-hero">
+      <div>
+        <p class="eyebrow">Рейтинг покупателей</p>
+        <h1>Берут чаще всего</h1>
+        <p class="lead">Какие входные и межкомнатные модели BRAVO уходят первыми. Цена — розница за изделие. Можно сразу оставить заказ или вопрос в форме на этой странице.</p>
+      </div>
+      <a class="btn btn-primary" href="#feedback">Заказ и обратная связь</a>
+    </section>
+
+    <div class="hits-layout">
+      <section class="block hits" id="hits">
+        <div class="hit-list" id="hit-list"></div>
+      </section>
+
+      <aside class="feedback-box" id="feedback">
+        <p class="eyebrow">Связь с ЛИДЕР</p>
+        <h2>Заказ и обратная связь</h2>
+        <p class="note">Оплаты на сайте нет. Напишите, какую дверь хотите или какой вопрос остался — перезвоним, ответим в Telegram или в MAX.</p>
+        <form class="form" id="feedback-form">
+          <fieldset class="kind-switch">
+            <legend class="visually-hidden">Тип обращения</legend>
+            <label><input type="radio" name="kind" value="order" checked> Заказ</label>
+            <label><input type="radio" name="kind" value="feedback"> Обратная связь</label>
+          </fieldset>
+          <label class="field">Имя<input name="name" required autocomplete="name"></label>
+          <label class="field">Телефон<input name="phone" required autocomplete="tel" placeholder="8 977 000-00-00"></label>
+          <label class="field">Модель
+            <select name="model" id="feedback-model">
+              <option value="">Не выбрана</option>
+            </select>
+          </label>
+          <label class="field">Сообщение<textarea name="comment" rows="4" placeholder="Размер проёма, цвет, вопрос или удобное время звонка"></textarea></label>
+          <div class="choices">
+            <label><input type="radio" name="channel" value="call" checked> Звонок</label>
+            <label><input type="radio" name="channel" value="telegram"> Telegram</label>
+            <label><input type="radio" name="channel" value="max"> MAX</label>
+          </div>
+          <button class="btn btn-primary" type="submit">Отправить</button>
+        </form>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <strong>ЛИДЕР</strong>
+      <p>Двери фабрики BRAVO. Фото и описания взяты из каталога фабрики, цвет изделия может отличаться от экрана.</p>
+    </div>
+    <p class="legal">Цены на сайте действуют на <span id="price-date"></span> и не являются публичной офертой. Итоговая сумма зависит от размера проёма и комплектации.</p>
+  </footer>
+
+  <div class="overlay" id="overlay" hidden></div>
+
+  <dialog class="sheet" id="product-dialog">
+    <button class="close" type="button" data-close="product" aria-label="Закрыть">×</button>
+    <div class="sheet-body" id="product-body"></div>
+  </dialog>
+
+  <dialog class="drawer" id="cart-dialog">
+    <div class="drawer-head">
+      <h2 id="drawer-title">Корзина</h2>
+      <button class="close" type="button" data-close="cart" aria-label="Закрыть">×</button>
+    </div>
+    <div id="drawer-body"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="catalog.js"></script>
+  <script src="hits.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

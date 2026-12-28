@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ЛИДЕР — двери BRAVO в Воронеже</title>
+  <meta name="description" content="Межкомнатные и входные двери BRAVO в Воронеже и Воронежской области. Каталог с ценами, замер и установка. Компания ЛИДЕР.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    try {
+      if (localStorage.getItem("lider-theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch (error) {}
+  </script>
+</head>
+<body>
+  <header class="header">
+    <a class="logo" href="#top">
+      <span class="logo-mark" aria-hidden="true"></span>
+      <span>
+        <strong>ЛИДЕР</strong>
+        <small>двери в Воронеже</small>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="#welcome">Начало</a>
+      <a href="hits.html">Берут чаще всего</a>
+      <a href="#catalog">Каталог</a>
+      <a href="#how">Как заказать</a>
+      <a href="#measure">Замер</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <div class="header-actions">
+      <a class="phone" href="tel:+79775951119">8 977 595-11-19</a>
+      <button class="cart-btn" type="button" id="open-cart">
+        Корзина
+        <span id="cart-count">0</span>
+      </button>
+      <button class="theme-btn" type="button" id="theme-toggle" aria-label="Включить тёмную тему" title="Тёмная тема">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M16.4 13.2A7 7 0 0 1 10.8 4a7.2 7.2 0 1 0 8.4 9.2 6.8 6.8 0 0 1-2.8 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" id="welcome">
+      <div class="hero-copy">
+        <p class="eyebrow">Компания ЛИДЕР · Воронеж</p>
+        <h1>Здравствуйте. Подберём дверь под ваш проём.</h1>
+        <p class="lead">Продаём двери фабрики BRAVO и сами делаем замер и установку по Воронежу и области. Здесь можно выбрать модель, положить её в заявку и оставить телефон. Оплату на сайте не берём: сумму комплекта назовём после замера.</p>
+        <div class="paths">
+          <a class="path" href="#catalog">
+            <span>Каталог</span>
+            <strong><span id="model-count">—</span> моделей</strong>
+            <small>межкомнатные, входные, фурнитура</small>
+          </a>
+          <a class="path" href="hits.html">
+            <span>С чего начать</span>
+            <strong>Что берут чаще</strong>
+            <small>рейтинг фабрики по сериям</small>
+          </a>
+          <button class="path" type="button" id="welcome-measure">
+            <span>На объект</span>
+            <strong>Вызвать замер</strong>
+            <small>посчитаем комплект после визита</small>
+          </button>
+        </div>
+      </div>
+      <figure class="hero-frame">
+        <img id="hero-photo" alt="Дверь из каталога BRAVO" width="640" height="800">
+        <figcaption id="hero-caption"></figcaption>
+      </figure>
+    </section>
+
+    <section class="perks" aria-label="Условия">
+      <article>
+        <h2>Свой замер</h2>
+        <p>Приедем, снимем проём и скажем, какие доборы и наличники нужны.</p>
+      </article>
+      <article>
+        <h2>Своя установка</h2>
+        <p>Поставим дверь сами, чтобы полотно, короб и фурнитура сошлись.</p>
+      </article>
+      <article>
+        <h2>Весь каталог BRAVO</h2>
+        <p>Межкомнатные, входные, скрытые, арки, плинтус и фурнитура.</p>
+      </article>
+      <article>
+        <h2>Понятная заявка</h2>
+        <p>Соберите модели в корзину. Мы перезвоним, напишем в Telegram или в MAX.</p>
+      </article>
+    </section>
+
+    <section class="block hits-teaser" id="hits">
+      <div class="block-head">
+        <div>
+          <p class="eyebrow">Рейтинг покупателей</p>
+          <h2>Двери, которые увозят первыми</h2>
+        </div>
+        <p>Рейтинг фабрики BRAVO вынесен на отдельную страницу: входные и межкомнатные модели, которые берут чаще.</p>
+      </div>
+      <a class="btn btn-primary" href="hits.html">Открыть «Берут чаще всего»</a>
+    </section>
+
+    <section class="block" id="catalog">
+      <div class="block-head">
+        <h2>Каталог</h2>
+        <p>Выберите раздел. Цена на карточке — розница изделия в Воронеже.</p>
+      </div>
+      <div class="cat-grid" id="cat-grid"></div>
+    </section>
+
+    <section class="block catalog-block">
+      <div class="toolbar">
+        <label class="search">
+          <span class="visually-hidden">Поиск</span>
+          <input id="search" type="search" placeholder="Модель, артикул или цвет" autocomplete="off">
+        </label>
+        <label class="sale-toggle">
+          <input id="sale-only" type="checkbox">
+          <span>Только со скидкой</span>
+        </label>
+        <p class="result-count" id="result-count"></p>
+      </div>
+      <div class="subcats" id="subcats"></div>
+      <div class="grid" id="grid"></div>
+      <button class="btn btn-ghost more" type="button" id="more" hidden>Показать ещё</button>
+    </section>
+
+    <section class="block steps" id="how">
+      <div class="block-head">
+        <h2>Как проходит заказ</h2>
+        <p>Дверь не оплачивается на сайте: сначала сверяем размер и комплектацию.</p>
+      </div>
+      <ol>
+        <li>
+          <span>01</span>
+          <h3>Заявка</h3>
+          <p>Выбираете модели и оставляете телефон. Можно позвонить сразу.</p>
+        </li>
+        <li>
+          <span>02</span>
+          <h3>Замер</h3>
+          <p>Смотрим проём в Воронеже или области и фиксируем сторону открывания.</p>
+        </li>
+        <li>
+          <span>03</span>
+          <h3>Смета</h3>
+          <p>Считаем полотно, короб, доборы, фурнитуру, доставку и установку.</p>
+        </li>
+        <li>
+          <span>04</span>
+          <h3>Монтаж</h3>
+          <p>Привозим и устанавливаем. Гарантия завода остаётся на изделии.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="measure" id="measure">
+      <div>
+        <p class="eyebrow">Замер и установка</p>
+        <h2>Приедем на объект и соберём комплект под проём</h2>
+        <p>Напишите адрес и удобное время. Перезвоним, ответим в Telegram или в MAX — как вам удобнее.</p>
+      </div>
+      <button class="btn btn-primary" type="button" id="measure-btn">Оставить заявку на замер</button>
+    </section>
+
+    <section class="block contacts" id="contacts">
+      <div class="block-head">
+        <h2>Контакты</h2>
+        <p>Компания ЛИДЕР. Воронеж и Воронежская область.</p>
+      </div>
+      <div class="contact-grid">
+        <a class="contact-card" href="tel:+79775951119">
+          <span>Звонок</span>
+          <strong>8 977 595-11-19</strong>
+        </a>
+        <a class="contact-card" href="https://t.me/+79775951119" target="_blank" rel="noopener">
+          <span>Telegram</span>
+          <strong>Написать в чат</strong>
+        </a>
+        <a class="contact-card" href="https://max.ru/u/f9LHodD0cOK7bhJb2RtzfV-KRcrxQByGy4w02XY38k0RrmwpFbV-ZLyQTO0" target="_blank" rel="noopener">
+          <span>Мессенджер MAX</span>
+          <strong>Написать в чат</strong>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <strong>ЛИДЕР</strong>
+      <p>Двери фабрики BRAVO. Фото и описания взяты из каталога фабрики, цвет изделия может отличаться от экрана.</p>
+    </div>
+    <p class="legal">Цены на сайте действуют на <span id="price-date"></span> и не являются публичной офертой. Итоговая сумма зависит от размера проёма и комплектации.</p>
+  </footer>
+
+  <div class="overlay" id="overlay" hidden></div>
+
+  <dialog class="sheet" id="product-dialog">
+    <button class="close" type="button" data-close="product" aria-label="Закрыть">×</button>
+    <div class="sheet-body" id="product-body"></div>
+  </dialog>
+
+  <dialog class="drawer" id="cart-dialog">
+    <div class="drawer-head">
+      <h2 id="drawer-title">Корзина</h2>
+      <button class="close" type="button" data-close="cart" aria-label="Закрыть">×</button>
+    </div>
+    <div id="drawer-body"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="catalog.js"></script>
+  <script src="hits.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
