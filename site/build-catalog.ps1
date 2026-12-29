@@ -1,8 +1,8 @@
 $ErrorActionPreference = 'Stop'
-$src = Join-Path $env:TEMP 'bravo-json\moskva.json'
-if (-not (Test-Path $src)) {
-  Invoke-WebRequest -Uri 'https://dveri.com/export/json/moskva' -OutFile $src -UseBasicParsing
-}
+$srcDir = Join-Path $env:TEMP 'bravo-json'
+New-Item -ItemType Directory -Force -Path $srcDir | Out-Null
+$src = Join-Path $srcDir 'moskva.json'
+Invoke-WebRequest -Uri 'https://dveri.com/export/json/moskva' -OutFile $src -UseBasicParsing
 $data = Get-Content -Raw -Path $src -Encoding UTF8 | ConvertFrom-Json
 
 $catById = @{}
@@ -107,6 +107,23 @@ foreach ($p in $data.products) {
   })
   $used[[string]$p.category_id] = $true
 }
+
+$unique = New-Object System.Collections.Generic.List[object]
+$seen = @{}
+foreach ($item in $products) {
+  $sku = [string]$item.sku
+  if (-not $sku) {
+    $unique.Add($item)
+    continue
+  }
+  $key = '{0}|{1}|{2}|{3}' -f $sku, $item.title, $item.color, $item.price
+  if ($seen.ContainsKey($key)) { continue }
+  $seen[$key] = $true
+  $unique.Add($item)
+}
+$products = $unique
+$used = @{}
+foreach ($item in $products) { $used[[string]$item.cat] = $true }
 
 $keep = @{}
 foreach ($id in $used.Keys) {

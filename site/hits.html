@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Берут чаще всего — ЛИДЕР, двери BRAVO в Воронеже</title>
   <meta name="description" content="Рейтинг входных и межкомнатных дверей BRAVO, которые берут чаще всего. Заказ и обратная связь компании ЛИДЕР в Воронеже.">
+  <meta property="og:title" content="Берут чаще всего — ЛИДЕР">
+  <meta property="og:description" content="Рейтинг дверей BRAVO, которые берут чаще всего. Воронеж.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
@@ -19,6 +23,7 @@
   </script>
 </head>
 <body data-page="hits">
+  <a class="skip" href="#hits">К рейтингу</a>
   <header class="header">
     <a class="logo" href="index.html">
       <span class="logo-mark" aria-hidden="true"></span>
@@ -27,11 +32,15 @@
         <small>двери в Воронеже</small>
       </span>
     </a>
-    <nav class="nav">
+    <button class="menu-btn" type="button" id="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Открыть меню">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav" id="site-nav">
       <a href="index.html">Начало</a>
       <a href="hits.html" aria-current="page">Берут чаще всего</a>
       <a href="index.html#catalog">Каталог</a>
       <a href="index.html#how">Как заказать</a>
+      <a href="index.html#faq">Вопросы</a>
       <a href="index.html#measure">Замер</a>
       <a href="index.html#contacts">Контакты</a>
     </nav>
@@ -71,7 +80,7 @@
       <aside class="feedback-box" id="feedback">
         <p class="eyebrow">Связь с ЛИДЕР</p>
         <h2>Заказ и обратная связь</h2>
-        <p class="note">Оплаты на сайте нет. Напишите, какую дверь хотите или какой вопрос остался — перезвоним, ответим в Telegram или в MAX.</p>
+        <p class="note">Оплаты на сайте нет. Напишите, какую дверь хотите или какой вопрос остался — заявка придёт нам, и мы ответим.</p>
         <form class="form" id="feedback-form">
           <fieldset class="kind-switch">
             <legend class="visually-hidden">Тип обращения</legend>
@@ -79,7 +88,7 @@
             <label><input type="radio" name="kind" value="feedback"> Обратная связь</label>
           </fieldset>
           <label class="field">Имя<input name="name" required autocomplete="name"></label>
-          <label class="field">Телефон<input name="phone" required autocomplete="tel" placeholder="8 977 000-00-00"></label>
+          <label class="field">Телефон<input name="phone" required autocomplete="tel" inputmode="tel" placeholder="8 977 000-00-00"></label>
           <label class="field">Модель
             <select name="model" id="feedback-model">
               <option value="">Не выбрана</option>
@@ -91,6 +100,10 @@
             <label><input type="radio" name="channel" value="telegram"> Telegram</label>
             <label><input type="radio" name="channel" value="max"> MAX</label>
           </div>
+          <label class="consent">
+            <input type="checkbox" name="consent" required>
+            <span>Согласен на обработку имени и телефона, чтобы ответить на заявку. <a href="privacy.html">Подробнее</a></span>
+          </label>
           <button class="btn btn-primary" type="submit">Отправить</button>
         </form>
       </aside>
@@ -102,7 +115,7 @@
       <strong>ЛИДЕР</strong>
       <p>Двери фабрики BRAVO. Фото и описания взяты из каталога фабрики, цвет изделия может отличаться от экрана.</p>
     </div>
-    <p class="legal">Цены на сайте действуют на <span id="price-date"></span> и не являются публичной офертой. Итоговая сумма зависит от размера проёма и комплектации.</p>
+    <p class="legal">Цены на сайте действуют на <span id="price-date"></span> и не являются публичной офертой. Итоговая сумма зависит от размера проёма и комплектации. <a href="privacy.html">Как храним телефон</a>.</p>
   </footer>
 
   <div class="overlay" id="overlay" hidden></div>

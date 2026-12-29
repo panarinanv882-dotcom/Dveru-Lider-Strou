@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Как храним телефон — ЛИДЕР</title>
+  <meta name="description" content="Как компания ЛИДЕР использует имя и телефон из заявки с сайта.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    try {
+      if (localStorage.getItem("lider-theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch (error) {}
+  </script>
+</head>
+<body data-page="privacy">
+  <header class="header">
+    <a class="logo" href="index.html">
+      <span class="logo-mark" aria-hidden="true"></span>
+      <span>
+        <strong>ЛИДЕР</strong>
+        <small>двери в Воронеже</small>
+      </span>
+    </a>
+    <div class="header-actions">
+      <a class="phone" href="tel:+79775951119">8 977 595-11-19</a>
+      <button class="theme-btn" type="button" id="theme-toggle" aria-label="Включить тёмную тему" title="Тёмная тема">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M16.4 13.2A7 7 0 0 1 10.8 4a7.2 7.2 0 1 0 8.4 9.2 6.8 6.8 0 0 1-2.8 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+  <main class="block privacy">
+    <p class="eyebrow">Персональные данные</p>
+    <h1>Как храним телефон</h1>
+    <p class="lead">Заявка с сайта нужна, чтобы перезвонить или написать вам по двери, замеру или установке.</p>
+    <div class="privacy-copy">
+      <p>Мы получаем имя, телефон, выбранные модели, адрес и удобное время, если вы их указали, и текст сообщения.</p>
+      <p>Эти данные используем только для ответа на заявку, согласования замера и расчёта комплекта. На сайте оплаты нет, банковские карты мы не принимаем.</p>
+      <p>Заявка уходит в рабочий Telegram компании ЛИДЕР. Мы не продаём контакты и не передаём их для рекламы.</p>
+      <p>Если хотите уточнить или удалить заявку, позвоните по номеру 8 977 595-11-19.</p>
+    </div>
+    <p><a class="btn btn-primary" href="index.html">Вернуться на сайт</a></p>
+  </main>
+  <footer class="footer">
+    <div>
+      <strong>ЛИДЕР</strong>
+      <p>Двери фабрики BRAVO. Замер и установка по Воронежу и Воронежской области.</p>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ЛИДЕР — двери BRAVO в Воронеже</title>
   <meta name="description" content="Межкомнатные и входные двери BRAVO в Воронеже и Воронежской области. Каталог с ценами, замер и установка. Компания ЛИДЕР.">
+  <meta property="og:title" content="ЛИДЕР — двери BRAVO в Воронеже">
+  <meta property="og:description" content="Каталог дверей BRAVO, замер и установка по Воронежу и области.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
@@ -17,8 +21,20 @@
       }
     } catch (error) {}
   </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "HomeAndConstructionBusiness",
+      "name": "ЛИДЕР",
+      "description": "Продажа дверей BRAVO, замер и установка в Воронеже и Воронежской области.",
+      "telephone": "+79775951119",
+      "areaServed": ["Воронеж", "Воронежская область"],
+      "priceRange": "₽₽"
+    }
+  </script>
 </head>
 <body>
+  <a class="skip" href="#catalog">К каталогу</a>
   <header class="header">
     <a class="logo" href="#top">
       <span class="logo-mark" aria-hidden="true"></span>
@@ -27,11 +43,15 @@
         <small>двери в Воронеже</small>
       </span>
     </a>
-    <nav class="nav">
+    <button class="menu-btn" type="button" id="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Открыть меню">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav" id="site-nav">
       <a href="#welcome">Начало</a>
       <a href="hits.html">Берут чаще всего</a>
       <a href="#catalog">Каталог</a>
       <a href="#how">Как заказать</a>
+      <a href="#faq">Вопросы</a>
       <a href="#measure">Замер</a>
       <a href="#contacts">Контакты</a>
     </nav>
@@ -63,7 +83,7 @@
           <a class="path" href="#catalog">
             <span>Каталог</span>
             <strong><span id="model-count">—</span> моделей</strong>
-            <small>межкомнатные, входные, фурнитура</small>
+            <small>сначала двери, комплектующие отдельно</small>
           </a>
           <a class="path" href="hits.html">
             <span>С чего начать</span>
@@ -98,7 +118,7 @@
       </article>
       <article>
         <h2>Понятная заявка</h2>
-        <p>Соберите модели в корзину. Мы перезвоним, напишем в Telegram или в MAX.</p>
+        <p>Соберите модели в корзину. Заявка уходит нам, мы перезвоним или напишем.</p>
       </article>
     </section>
 
@@ -116,16 +136,49 @@
     <section class="block" id="catalog">
       <div class="block-head">
         <h2>Каталог</h2>
-        <p>Выберите раздел. Цена на карточке — розница изделия в Воронеже.</p>
+        <p>Сначала двери. Цена на карточке — розница изделия. Если стоит скидка, рядом указана обычная цена.</p>
       </div>
-      <div class="cat-grid" id="cat-grid"></div>
+      <div class="cat-groups">
+        <div>
+          <h3 class="cat-label">Двери и проёмы</h3>
+          <div class="cat-grid" id="cat-grid"></div>
+        </div>
+        <div>
+          <h3 class="cat-label">Комплектующие</h3>
+          <div class="cat-grid cat-grid-small" id="cat-grid-extra"></div>
+        </div>
+      </div>
     </section>
 
     <section class="block catalog-block">
       <div class="toolbar">
         <label class="search">
-          <span class="visually-hidden">Поиск</span>
-          <input id="search" type="search" placeholder="Модель, артикул или цвет" autocomplete="off">
+          <span class="visually-hidden">Поиск по всему каталогу</span>
+          <input id="search" type="search" placeholder="Поиск по всему каталогу: модель, артикул или цвет" autocomplete="off">
+        </label>
+        <label class="filter">
+          <span class="visually-hidden">Цвет</span>
+          <select id="color-filter">
+            <option value="">Любой цвет</option>
+          </select>
+        </label>
+        <label class="filter">
+          <span class="visually-hidden">Цена</span>
+          <select id="price-filter">
+            <option value="">Любая цена</option>
+            <option value="0-5000">До 5 000 ₽</option>
+            <option value="5000-10000">5 000–10 000 ₽</option>
+            <option value="10000-20000">10 000–20 000 ₽</option>
+            <option value="20000-">От 20 000 ₽</option>
+          </select>
+        </label>
+        <label class="filter">
+          <span class="visually-hidden">Сортировка</span>
+          <select id="sort-filter">
+            <option value="catalog">Как в каталоге</option>
+            <option value="price-asc">Сначала дешевле</option>
+            <option value="price-desc">Сначала дороже</option>
+          </select>
         </label>
         <label class="sale-toggle">
           <input id="sale-only" type="checkbox">
@@ -134,8 +187,30 @@
         <p class="result-count" id="result-count"></p>
       </div>
       <div class="subcats" id="subcats"></div>
+      <div class="subcats series" id="series"></div>
       <div class="grid" id="grid"></div>
       <button class="btn btn-ghost more" type="button" id="more" hidden>Показать ещё</button>
+    </section>
+
+    <section class="block" id="price-note">
+      <div class="block-head">
+        <h2>Что входит в цену</h2>
+        <p>На карточке указана розница самого изделия. Комплект под проём считаем отдельно.</p>
+      </div>
+      <div class="info-grid">
+        <article>
+          <h3>На сайте</h3>
+          <p>Полотно или другое изделие из каталога, в выбранном размере, если у модели есть размеры.</p>
+        </article>
+        <article>
+          <h3>После замера</h3>
+          <p>Короб, наличники, доборы, фурнитура, доставка и установка. Итог зависит от проёма.</p>
+        </article>
+        <article>
+          <h3>Оплата</h3>
+          <p>На сайте оплату не берём. Сначала сверяем размер и комплектацию, потом называем сумму.</p>
+        </article>
+      </div>
     </section>
 
     <section class="block steps" id="how">
@@ -147,7 +222,7 @@
         <li>
           <span>01</span>
           <h3>Заявка</h3>
-          <p>Выбираете модели и оставляете телефон. Можно позвонить сразу.</p>
+          <p>Выбираете модели и оставляете телефон. Мы перезвоним или напишем.</p>
         </li>
         <li>
           <span>02</span>
@@ -165,6 +240,39 @@
           <p>Привозим и устанавливаем. Гарантия завода остаётся на изделии.</p>
         </li>
       </ol>
+    </section>
+
+    <section class="block faq" id="faq">
+      <div class="block-head">
+        <h2>Частые вопросы</h2>
+        <p>Коротко о цене, замере и установке.</p>
+      </div>
+      <div class="faq-list">
+        <details>
+          <summary>Почему на сайте нет кнопки «Оплатить»?</summary>
+          <p>Итоговая сумма зависит от проёма, стороны открывания, доборов и монтажа. Пока замерщик не посмотрел объект, оплачивать полотно рано.</p>
+        </details>
+        <details>
+          <summary>Что входит в цену на карточке?</summary>
+          <p>Розница изделия. Короб, наличники, фурнитура, доставка и установка считаются после замера.</p>
+        </details>
+        <details>
+          <summary>Куда выезжаете на замер?</summary>
+          <p>По Воронежу и Воронежской области. Адрес и удобное время можно указать в заявке.</p>
+        </details>
+        <details>
+          <summary>Кто ставит дверь?</summary>
+          <p>Замер и установку делаем сами, чтобы полотно, короб и фурнитура сошлись.</p>
+        </details>
+        <details>
+          <summary>Какая гарантия?</summary>
+          <p>На изделии остаётся гарантия завода BRAVO. Условия конкретной модели смотрим по паспорту.</p>
+        </details>
+        <details>
+          <summary>Как с вами связаться?</summary>
+          <p>По телефону 8 977 595-11-19, в Telegram или в мессенджере MAX. После заявки мы сами перезвоним или напишем.</p>
+        </details>
+      </div>
     </section>
 
     <section class="measure" id="measure">
@@ -220,7 +328,7 @@
       <strong>ЛИДЕР</strong>
       <p>Двери фабрики BRAVO. Фото и описания взяты из каталога фабрики, цвет изделия может отличаться от экрана.</p>
     </div>
-    <p class="legal">Цены на сайте действуют на <span id="price-date"></span> и не являются публичной офертой. Итоговая сумма зависит от размера проёма и комплектации.</p>
+    <p class="legal">Цены на сайте действуют на <span id="price-date"></span> и не являются публичной офертой. Итоговая сумма зависит от размера проёма и комплектации. <a href="privacy.html">Как храним телефон</a>.</p>
   </footer>
 
   <div class="overlay" id="overlay" hidden></div>

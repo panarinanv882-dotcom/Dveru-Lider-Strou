@@ -1,8 +1,59 @@
 const catalog = window.CATALOG;
 const PHONE = "+79775951119";
-const PHONE_TEXT = "8 977 595-11-19";
 const MAX_URL = "https://max.ru/u/f9LHodD0cOK7bhJb2RtzfV-KRcrxQByGy4w02XY38k0RrmwpFbV-ZLyQTO0";
+const DOOR_TOPS = new Set([3, 24, 198, 574, 300, 38]);
 
+const themeToggle = document.querySelector("#theme-toggle");
+
+function currentTheme() {
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+}
+
+function applyTheme(theme) {
+  const dark = theme === "dark";
+  if (dark) document.documentElement.dataset.theme = "dark";
+  else delete document.documentElement.dataset.theme;
+  try {
+    localStorage.setItem("lider-theme", dark ? "dark" : "light");
+  } catch (error) {}
+  if (themeToggle) {
+    themeToggle.setAttribute("aria-label", dark ? "Включить светлую тему" : "Включить тёмную тему");
+    themeToggle.title = dark ? "Светлая тема" : "Тёмная тема";
+  }
+}
+
+if (themeToggle) {
+  applyTheme(currentTheme());
+  themeToggle.addEventListener("click", () => {
+    applyTheme(currentTheme() === "dark" ? "light" : "dark");
+  });
+}
+
+const menuToggle = document.querySelector("#menu-toggle");
+if (menuToggle) {
+  menuToggle.addEventListener("click", () => {
+    const open = document.body.classList.toggle("nav-open");
+    menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    menuToggle.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+  });
+  const nav = document.querySelector("#site-nav");
+  if (nav) {
+    nav.addEventListener("click", (event) => {
+      if (!event.target.closest("a")) return;
+      document.body.classList.remove("nav-open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Открыть меню");
+    });
+  }
+}
+
+if (!catalog) {
+  // Страница без каталога, например политика по телефону.
+} else {
+  startCatalog();
+}
+
+function startCatalog() {
 const cats = catalog.categories.slice().sort((a, b) => a.ord - b.ord);
 const catOrd = new Map(cats.map((cat) => [cat.id, cat.ord]));
 const products = catalog.products.slice().sort((a, b) => (catOrd.get(a.cat) || 0) - (catOrd.get(b.cat) || 0) || a.pos - b.pos || a.title.localeCompare(b.title, "ru"));
@@ -13,25 +64,36 @@ cats.forEach((cat) => {
   children.get(key).push(cat);
 });
 const tops = children.get(0) || [];
+const catById = new Map(cats.map((cat) => [cat.id, cat]));
 
 const state = {
   top: 3,
   sub: null,
+  series: null,
   q: "",
   sale: false,
+  color: "",
+  price: "",
+  sort: "catalog",
   shown: 24,
   mode: "cart",
   cart: loadCart(),
+  draft: { name: "", phone: "", comment: "", address: "", time: "", channel: "call", consent: false },
 };
 
 const els = {
   catGrid: document.querySelector("#cat-grid"),
+  catGridExtra: document.querySelector("#cat-grid-extra"),
   subcats: document.querySelector("#subcats"),
+  series: document.querySelector("#series"),
   grid: document.querySelector("#grid"),
   more: document.querySelector("#more"),
   count: document.querySelector("#result-count"),
   search: document.querySelector("#search"),
   sale: document.querySelector("#sale-only"),
+  color: document.querySelector("#color-filter"),
+  price: document.querySelector("#price-filter"),
+  sort: document.querySelector("#sort-filter"),
   cartCount: document.querySelector("#cart-count"),
   product: document.querySelector("#product-dialog"),
   productBody: document.querySelector("#product-body"),
@@ -61,6 +123,15 @@ function saveCart() {
 
 function rub(value) {
   return new Intl.NumberFormat("ru-RU").format(value) + " ₽";
+}
+
+function plural(count, one, few, many) {
+  const n = Math.abs(count) % 100;
+  const n1 = n % 10;
+  if (n > 10 && n < 20) return many;
+  if (n1 === 1) return one;
+  if (n1 >= 2 && n1 <= 4) return few;
+  return many;
 }
 
 function esc(value) {
@@ -209,14 +280,24 @@ const FINISH = {
 
 function categoryPath(product) {
   const path = [];
-  let node = cats.find((cat) => cat.id === product.cat);
+  let node = catById.get(product.cat);
   let guard = 0;
   while (node && guard < 6) {
     path.unshift(node.title);
-    node = node.parent ? cats.find((cat) => cat.id === node.parent) : null;
+    node = node.parent ? catById.get(node.parent) : null;
     guard += 1;
   }
   return path;
+}
+
+function topIdOf(product) {
+  let node = catById.get(product.cat);
+  let guard = 0;
+  while (node && node.parent && guard < 6) {
+    node = catById.get(node.parent);
+    guard += 1;
+  }
+  return node ? node.id : 0;
 }
 
 function sentence(parts) {
@@ -275,20 +356,46 @@ function descendants(id) {
 }
 
 function inScope(product) {
+  if (state.series) return product.cat === state.series || descendants(state.series).has(product.cat);
   if (state.sub) return product.cat === state.sub || descendants(state.sub).has(product.cat);
   if (state.top) return descendants(state.top).has(product.cat);
   return true;
 }
 
-function filtered() {
+function inPrice(product) {
+  if (!state.price) return true;
+  const [minRaw, maxRaw] = state.price.split("-");
+  const min = minRaw ? Number(minRaw) : 0;
+  if (product.price < min) return false;
+  if (maxRaw) return product.price <= Number(maxRaw);
+  return true;
+}
+
+function matchesQuery(product, query) {
+  if (!query) return true;
+  const hay = `${product.title} ${product.sku} ${product.color} ${product.glass} ${describe(product)} ${categoryPath(product).join(" ")}`.toLowerCase();
+  return hay.includes(query);
+}
+
+function baseList() {
   const query = state.q.trim().toLowerCase();
   return products.filter((product) => {
-    if (!inScope(product)) return false;
+    if (query) {
+      if (!matchesQuery(product, query)) return false;
+    } else if (!inScope(product)) {
+      return false;
+    }
     if (state.sale && !(product.off > 0)) return false;
-    if (!query) return true;
-    const hay = `${product.title} ${product.sku} ${product.color} ${product.glass} ${describe(product)}`.toLowerCase();
-    return hay.includes(query);
+    if (!inPrice(product)) return false;
+    return true;
   });
+}
+
+function filtered() {
+  const list = baseList().filter((product) => !state.color || product.color === state.color);
+  if (state.sort === "price-asc") return list.slice().sort((a, b) => a.price - b.price || a.title.localeCompare(b.title, "ru"));
+  if (state.sort === "price-desc") return list.slice().sort((a, b) => b.price - a.price || a.title.localeCompare(b.title, "ru"));
+  return list;
 }
 
 function priceHtml(price, old, from) {
@@ -297,45 +404,86 @@ function priceHtml(price, old, from) {
   return `<span class="price">${prefix}${rub(price)}${oldHtml}</span>`;
 }
 
+function categoryPriceLabel(list) {
+  if (!list.length) return "";
+  const currentMin = list.reduce((acc, product) => Math.min(acc, product.price), Infinity);
+  const regularMin = list.reduce((acc, product) => Math.min(acc, product.old || product.price), Infinity);
+  if (currentMin < regularMin) return `от ${rub(regularMin)} · со скидкой от ${rub(currentMin)}`;
+  return `от ${rub(currentMin)}`;
+}
+
+function catCard(cat) {
+  const ids = descendants(cat.id);
+  const list = products.filter((product) => ids.has(product.cat));
+  const unit = DOOR_TOPS.has(cat.id) ? plural(list.length, "модель", "модели", "моделей") : plural(list.length, "позиция", "позиции", "позиций");
+  return `<button class="cat-card${state.top === cat.id ? " active" : ""}" type="button" data-top="${cat.id}">
+    <strong>${esc(cat.title)}</strong>
+    <span>${list.length} ${unit}<br>${categoryPriceLabel(list)}</span>
+  </button>`;
+}
+
 function renderCats() {
-  els.catGrid.innerHTML = tops.map((cat) => {
-    const ids = descendants(cat.id);
-    const list = products.filter((product) => ids.has(product.cat));
-    const min = list.reduce((acc, product) => Math.min(acc, product.price), Infinity);
-    const price = Number.isFinite(min) ? `от ${rub(min)}` : "";
-    return `<button class="cat-card${state.top === cat.id ? " active" : ""}" type="button" data-top="${cat.id}">
-      <strong>${esc(cat.title)}</strong>
-      <span>${list.length} моделей<br>${price}</span>
-    </button>`;
-  }).join("");
+  if (!els.catGrid) return;
+  els.catGrid.innerHTML = tops.filter((cat) => DOOR_TOPS.has(cat.id)).map(catCard).join("");
+  if (els.catGridExtra) {
+    els.catGridExtra.innerHTML = tops.filter((cat) => !DOOR_TOPS.has(cat.id)).map(catCard).join("");
+  }
 }
 
 function renderSubcats() {
+  if (!els.subcats) return;
   const subs = state.top ? (children.get(state.top) || []) : [];
   if (!subs.length) {
     els.subcats.innerHTML = "";
+  } else {
+    const chips = [`<button class="chip${state.sub ? "" : " active"}" type="button" data-sub="">Весь раздел</button>`]
+      .concat(subs.map((cat) => `<button class="chip${state.sub === cat.id ? " active" : ""}" type="button" data-sub="${cat.id}">${esc(cat.title)}</button>`));
+    els.subcats.innerHTML = chips.join("");
+  }
+  if (!els.series) return;
+  const series = state.sub ? (children.get(state.sub) || []) : [];
+  if (!series.length) {
+    els.series.innerHTML = "";
     return;
   }
-  const chips = [`<button class="chip${state.sub ? "" : " active"}" type="button" data-sub="">Весь раздел</button>`]
-    .concat(subs.map((cat) => `<button class="chip${state.sub === cat.id ? " active" : ""}" type="button" data-sub="${cat.id}">${esc(cat.title)}</button>`));
-  els.subcats.innerHTML = chips.join("");
+  const chips = [`<button class="chip${state.series ? "" : " active"}" type="button" data-series="">Все серии</button>`]
+    .concat(series.map((cat) => `<button class="chip${state.series === cat.id ? " active" : ""}" type="button" data-series="${cat.id}">${esc(cat.title)}</button>`));
+  els.series.innerHTML = chips.join("");
+}
+
+function renderColorFilter() {
+  if (!els.color) return;
+  const colors = [...new Set(baseList().map((product) => product.color).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ru"));
+  const current = colors.includes(state.color) ? state.color : "";
+  state.color = current;
+  els.color.innerHTML = `<option value="">Любой цвет</option>` + colors.map((color) => `<option value="${esc(color)}">${esc(color)}</option>`).join("");
+  els.color.value = current;
 }
 
 function renderGrid() {
+  if (!els.grid) return;
   const list = filtered();
   const slice = list.slice(0, state.shown);
-  els.count.textContent = list.length ? `${list.length} позиций` : "Ничего не нашлось";
-  els.more.hidden = slice.length >= list.length;
+  const query = state.q.trim();
+  if (els.count) {
+    const unit = query || !DOOR_TOPS.has(state.top)
+      ? plural(list.length, "позиция", "позиции", "позиций")
+      : plural(list.length, "модель", "модели", "моделей");
+    els.count.textContent = list.length
+      ? `${list.length} ${unit}${query ? " по всему каталогу" : ""}`
+      : "Ничего не нашлось";
+  }
+  if (els.more) els.more.hidden = slice.length >= list.length;
   if (!slice.length) {
-    els.grid.innerHTML = `<p class="empty">В этом разделе нет моделей под выбранные условия. Снимите фильтр или выберите другой раздел.</p>`;
+    els.grid.innerHTML = `<p class="empty">Нет моделей под выбранные условия. Снимите фильтр, измените поиск или выберите другой раздел.</p>`;
     return;
   }
   els.grid.innerHTML = slice.map((product) => `
     <article class="card">
-      <div class="card-photo" data-open="${product.id}">
+      <button class="card-photo" type="button" data-open="${product.id}" aria-label="Открыть ${esc(product.title)}">
         ${product.off ? `<span class="badge">−${product.off}%</span>` : ""}
         ${product.img ? `<img src="${esc(product.img)}" alt="${esc(product.title)}" loading="lazy">` : ""}
-      </div>
+      </button>
       <div class="card-body">
         <h3>${esc(product.title)}</h3>
         ${cardMeta(product)}
@@ -350,6 +498,7 @@ function renderGrid() {
 }
 
 function renderCartCount() {
+  if (!els.cartCount) return;
   const count = state.cart.reduce((sum, item) => sum + item.qty, 0);
   els.cartCount.textContent = String(count);
 }
@@ -365,7 +514,7 @@ function hitCard(item) {
       </button>
       <div class="hit-body">
         <h3>${esc(product.title)}</h3>
-        ${cardMeta(product)}
+        ${item.note ? `<p class="muted">${esc(item.note)}</p>` : cardMeta(product)}
         ${priceHtml(product.price, product.old, product.from)}
         <button class="btn btn-primary" type="button" data-add="${product.id}">В корзину</button>
       </div>
@@ -407,6 +556,7 @@ function renderAll() {
   if (els.catGrid) {
     renderCats();
     renderSubcats();
+    renderColorFilter();
     renderGrid();
   }
   renderCartCount();
@@ -431,6 +581,38 @@ function fillFeedbackModels() {
   select.insertAdjacentHTML("beforeend", options.join(""));
 }
 
+function digits(phone) {
+  return String(phone || "").replace(/\D/g, "");
+}
+
+function validPhone(phone) {
+  const value = digits(phone);
+  return (value.length === 11 && (value[0] === "7" || value[0] === "8")) || value.length === 10;
+}
+
+function consentHtml() {
+  return `<label class="consent"><input type="checkbox" name="consent" required ${state.draft.consent ? "checked" : ""}><span>Согласен на обработку имени и телефона, чтобы ответить на заявку. <a href="privacy.html">Подробнее</a></span></label>`;
+}
+
+function channelHtml() {
+  return `<div class="choices">
+    <label><input type="radio" name="channel" value="call" ${state.draft.channel === "call" ? "checked" : ""}> Звонок</label>
+    <label><input type="radio" name="channel" value="telegram" ${state.draft.channel === "telegram" ? "checked" : ""}> Telegram</label>
+    <label><input type="radio" name="channel" value="max" ${state.draft.channel === "max" ? "checked" : ""}> MAX</label>
+  </div>`;
+}
+
+function readDraft(form) {
+  if (!form) return;
+  state.draft.name = form.name ? form.name.value : "";
+  state.draft.phone = form.phone ? form.phone.value : "";
+  state.draft.comment = form.comment ? form.comment.value : "";
+  state.draft.address = form.address ? form.address.value : "";
+  state.draft.time = form.time ? form.time.value : "";
+  state.draft.channel = form.channel ? form.channel.value : "call";
+  state.draft.consent = form.consent ? form.consent.checked : false;
+}
+
 function feedbackText(form) {
   const kind = form.kind.value === "feedback" ? "Обратная связь" : "Заказ";
   const modelSku = form.model.value;
@@ -440,6 +622,7 @@ function feedbackText(form) {
     `Имя: ${form.name.value.trim()}`,
     `Телефон: ${form.phone.value.trim()}`,
     "Город: Воронеж",
+    `Связь: ${channelLabel(form.channel.value)}`,
   ];
   if (product) lines.push(`Модель: ${product.title}, арт. ${product.sku}`);
   if (state.cart.length) {
@@ -454,25 +637,53 @@ function feedbackText(form) {
   return lines.join("\n");
 }
 
+function channelLabel(channel) {
+  if (channel === "telegram") return "Telegram";
+  if (channel === "max") return "MAX";
+  return "звонок";
+}
+
 function sendByChannel(channel, text) {
   if (channel === "call") {
-    copyText(text, "Заявка скопирована. Сейчас откроется звонок.");
+    copyText(text, "Заявку не удалось отправить автоматически. Текст скопирован, сейчас откроется звонок.");
     window.location.href = `tel:${PHONE}`;
     return;
   }
   if (channel === "telegram") {
-    copyText(text, "Текст заявки скопирован. Вставьте его в Telegram.");
+    copyText(text, "Заявку не удалось отправить автоматически. Текст скопирован, вставьте его в Telegram.");
     window.open(`https://t.me/${PHONE}`, "_blank", "noopener");
     return;
   }
-  copyText(text, "Текст заявки скопирован. Вставьте его в MAX.");
+  copyText(text, "Заявку не удалось отправить автоматически. Текст скопирован, вставьте его в MAX.");
   window.open(MAX_URL, "_blank", "noopener");
 }
 
-function onFeedbackSubmit(event) {
+async function deliverLead(text, channel) {
+  try {
+    const response = await fetch("lead.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok && data.ok) {
+      toast("Заявка ушла, мы перезвоним.");
+      return true;
+    }
+  } catch (error) {}
+  sendByChannel(channel, text);
+  return false;
+}
+
+async function onFeedbackSubmit(event) {
   event.preventDefault();
   const form = event.currentTarget;
-  sendByChannel(form.channel.value, feedbackText(form));
+  if (!validPhone(form.phone.value)) {
+    toast("Проверьте номер телефона");
+    return;
+  }
+  const sent = await deliverLead(feedbackText(form), form.channel.value);
+  if (sent) form.reset();
 }
 
 function optionPrice(product, option) {
@@ -482,7 +693,7 @@ function optionPrice(product, option) {
 
 function openProduct(id) {
   const product = products.find((item) => item.id === id);
-  if (!product) return;
+  if (!product || !els.product) return;
   const options = product.opts || [];
   const sizes = options.map((option, index) => `
     <button type="button" data-size="${index}" class="${index === 0 ? "active" : ""}">${esc(option.t)}<br>${rub(option.p)}</button>
@@ -547,14 +758,19 @@ function addItem(product, option, qty) {
   toast("Добавили в корзину");
 }
 
-function orderText(name, phone, comment) {
+function orderText(form) {
   const lines = [
     "Заявка с сайта ЛИДЕР",
-    `Имя: ${name}`,
-    `Телефон: ${phone}`,
+    `Имя: ${form.name.value.trim()}`,
+    `Телефон: ${form.phone.value.trim()}`,
     "Город: Воронеж",
+    `Связь: ${channelLabel(form.channel.value)}`,
   ];
-  if (state.mode === "measure") lines.push("Нужен замер и расчёт установки.");
+  if (state.mode === "measure") {
+    lines.push("Нужен замер и расчёт установки.");
+    if (form.address && form.address.value.trim()) lines.push(`Адрес: ${form.address.value.trim()}`);
+    if (form.time && form.time.value.trim()) lines.push(`Удобное время: ${form.time.value.trim()}`);
+  }
   if (state.cart.length && state.mode === "cart") {
     lines.push("Товары:");
     state.cart.forEach((item) => {
@@ -564,11 +780,16 @@ function orderText(name, phone, comment) {
     const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
     lines.push(`Сумма изделий: ${rub(total)}`);
   }
+  const comment = form.comment.value.trim();
   if (comment) lines.push(`Комментарий: ${comment}`);
   return lines.join("\n");
 }
 
 function openDrawer(mode, preset) {
+  if (!els.cart) return;
+  const currentForm = els.drawerBody.querySelector("#order-form");
+  if (currentForm) readDraft(currentForm);
+  if (preset) state.draft.comment = preset;
   state.mode = mode;
   const titles = { cart: "Корзина", measure: "Заявка на замер" };
   els.drawerTitle.textContent = titles[mode] || "Заявка";
@@ -579,52 +800,56 @@ function openDrawer(mode, preset) {
           <p>${esc(item.title)}</p>
           <p class="muted">${esc(item.opt || item.sku)}</p>
           <div class="qty">
-            <button type="button" data-minus="${esc(item.key)}">−</button>
+            <button type="button" data-minus="${esc(item.key)}" aria-label="Уменьшить количество">−</button>
             <span>${item.qty}</span>
-            <button type="button" data-plus="${esc(item.key)}">+</button>
+            <button type="button" data-plus="${esc(item.key)}" aria-label="Увеличить количество">+</button>
             <button class="remove" type="button" data-remove="${esc(item.key)}">Убрать</button>
           </div>
         </div>
         <strong>${rub(item.price * item.qty)}</strong>
       </div>
-    `).join("") : `<p class="note">Оставьте телефон, и мы согласуем выезд на замер по Воронежу или области.</p>`;
-    const empty = state.mode === "cart" && !state.cart.length
-      ? `<p class="empty">Корзина пустая. Добавьте двери из каталога или оставьте заявку на замер.</p>`
-      : `<div class="cart-list">${items}</div>`;
-    const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-    els.drawerBody.innerHTML = `
+    `).join("") : `<p class="note">Оставьте телефон, адрес и удобное время. Согласуем выезд по Воронежу или области.</p>`;
+  const empty = state.mode === "cart" && !state.cart.length
+    ? `<p class="empty">Корзина пустая. Добавьте двери из каталога или оставьте заявку на замер.</p>`
+    : `<div class="cart-list">${items}</div>`;
+  const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const measureFields = state.mode === "measure" ? `
+        <label class="field">Адрес<input name="address" required autocomplete="street-address" value="${esc(state.draft.address)}"></label>
+        <label class="field">Удобное время<input name="time" autocomplete="off" placeholder="Например, завтра после 18:00" value="${esc(state.draft.time)}"></label>
+  ` : "";
+  els.drawerBody.innerHTML = `
       ${empty}
-      ${state.mode === "cart" && state.cart.length ? `<p><strong>Изделия: ${rub(total)}</strong></p>` : ""}
+      ${state.mode === "cart" && state.cart.length ? `<p><strong>Изделия: ${rub(total)}</strong></p><p class="note">Это сумма изделий. Короб, доставка и установка считаются после замера.</p>` : ""}
       <form class="form" id="order-form">
-        <label class="field">Имя<input name="name" required autocomplete="name"></label>
-        <label class="field">Телефон<input name="phone" required autocomplete="tel" placeholder="8 977 000-00-00"></label>
-        <label class="field">Комментарий<textarea name="comment" rows="3">${esc(preset || "")}</textarea></label>
-        <div class="choices">
-          <label><input type="radio" name="channel" value="call" checked> Звонок</label>
-          <label><input type="radio" name="channel" value="telegram"> Telegram</label>
-          <label><input type="radio" name="channel" value="max"> MAX</label>
-        </div>
+        <label class="field">Имя<input name="name" required autocomplete="name" value="${esc(state.draft.name)}"></label>
+        <label class="field">Телефон<input name="phone" required autocomplete="tel" inputmode="tel" placeholder="8 977 000-00-00" value="${esc(state.draft.phone)}"></label>
+        ${measureFields}
+        <label class="field">Комментарий<textarea name="comment" rows="3">${esc(state.draft.comment)}</textarea></label>
+        ${channelHtml()}
+        ${consentHtml()}
         <button class="btn btn-primary" type="submit">Отправить заявку</button>
       </form>
     `;
-    els.drawerBody.querySelectorAll("[data-minus]").forEach((button) => {
-      button.addEventListener("click", () => changeQty(button.dataset.minus, -1));
+  els.drawerBody.querySelectorAll("[data-minus]").forEach((button) => {
+    button.addEventListener("click", () => changeQty(button.dataset.minus, -1));
+  });
+  els.drawerBody.querySelectorAll("[data-plus]").forEach((button) => {
+    button.addEventListener("click", () => changeQty(button.dataset.plus, 1));
+  });
+  els.drawerBody.querySelectorAll("[data-remove]").forEach((button) => {
+    button.addEventListener("click", () => {
+      readDraft(els.drawerBody.querySelector("#order-form"));
+      state.cart = state.cart.filter((entry) => entry.key !== button.dataset.remove);
+      saveCart();
+      openDrawer("cart");
     });
-    els.drawerBody.querySelectorAll("[data-plus]").forEach((button) => {
-      button.addEventListener("click", () => changeQty(button.dataset.plus, 1));
-    });
-    els.drawerBody.querySelectorAll("[data-remove]").forEach((button) => {
-      button.addEventListener("click", () => {
-        state.cart = state.cart.filter((entry) => entry.key !== button.dataset.remove);
-        saveCart();
-        openDrawer("cart");
-      });
-    });
-    els.drawerBody.querySelector("#order-form").addEventListener("submit", onSubmit);
+  });
+  els.drawerBody.querySelector("#order-form").addEventListener("submit", onSubmit);
   if (!els.cart.open) els.cart.showModal();
 }
 
 function changeQty(key, delta) {
+  readDraft(els.drawerBody.querySelector("#order-form"));
   const item = state.cart.find((entry) => entry.key === key);
   if (!item) return;
   item.qty += delta;
@@ -633,18 +858,27 @@ function changeQty(key, delta) {
   openDrawer("cart");
 }
 
-function onSubmit(event) {
+async function onSubmit(event) {
   event.preventDefault();
   const form = event.currentTarget;
-  const name = form.name.value.trim();
-  const phone = form.phone.value.trim();
-  const comment = form.comment.value.trim();
-  const channel = form.channel.value;
-  if (state.mode === "cart" && !state.cart.length && channel !== "call") {
-    toast("Сначала добавьте товар или выберите звонок");
+  readDraft(form);
+  if (!validPhone(form.phone.value)) {
+    toast("Проверьте номер телефона");
     return;
   }
-  sendByChannel(channel, orderText(name, phone, comment));
+  if (state.mode === "cart" && !state.cart.length) {
+    toast("Сначала добавьте товар или оставьте заявку на замер");
+    return;
+  }
+  const sent = await deliverLead(orderText(form), form.channel.value);
+  if (sent) {
+    if (state.mode === "cart") {
+      state.cart = [];
+      saveCart();
+    }
+    state.draft = { name: "", phone: "", comment: "", address: "", time: "", channel: "call", consent: false };
+    els.cart.close();
+  }
 }
 
 function copyText(text, message) {
@@ -665,22 +899,31 @@ function fallbackCopy(text, message) {
 
 let toastTimer = 0;
 function toast(message) {
+  if (!els.toast) return;
   els.toast.textContent = message;
   els.toast.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => els.toast.classList.remove("show"), 3200);
 }
 
+function resetShown() {
+  state.shown = 24;
+}
+
 function setTop(id) {
   state.top = id || null;
   state.sub = null;
-  state.shown = 24;
+  state.series = null;
+  state.color = "";
+  resetShown();
   renderAll();
-  document.querySelector(".catalog-block").scrollIntoView({ behavior: "smooth", block: "start" });
+  const block = document.querySelector(".catalog-block");
+  if (block) block.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-if (els.catGrid) {
-  els.catGrid.addEventListener("click", (event) => {
+function bindCatGrid(grid) {
+  if (!grid) return;
+  grid.addEventListener("click", (event) => {
     const button = event.target.closest("[data-top]");
     if (!button) return;
     const id = Number(button.dataset.top);
@@ -688,12 +931,28 @@ if (els.catGrid) {
   });
 }
 
+bindCatGrid(els.catGrid);
+bindCatGrid(els.catGridExtra);
+
 if (els.subcats) {
   els.subcats.addEventListener("click", (event) => {
     const button = event.target.closest("[data-sub]");
     if (!button) return;
     state.sub = button.dataset.sub ? Number(button.dataset.sub) : null;
-    state.shown = 24;
+    state.series = null;
+    state.color = "";
+    resetShown();
+    renderAll();
+  });
+}
+
+if (els.series) {
+  els.series.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-series]");
+    if (!button) return;
+    state.series = button.dataset.series ? Number(button.dataset.series) : null;
+    state.color = "";
+    resetShown();
     renderAll();
   });
 }
@@ -716,14 +975,41 @@ function onCardClick(event) {
 if (els.search) {
   els.search.addEventListener("input", () => {
     state.q = els.search.value;
-    state.shown = 24;
+    state.color = "";
+    resetShown();
+    renderColorFilter();
     renderGrid();
   });
 }
 if (els.sale) {
   els.sale.addEventListener("change", () => {
     state.sale = els.sale.checked;
-    state.shown = 24;
+    state.color = "";
+    resetShown();
+    renderColorFilter();
+    renderGrid();
+  });
+}
+if (els.color) {
+  els.color.addEventListener("change", () => {
+    state.color = els.color.value;
+    resetShown();
+    renderGrid();
+  });
+}
+if (els.price) {
+  els.price.addEventListener("change", () => {
+    state.price = els.price.value;
+    state.color = "";
+    resetShown();
+    renderColorFilter();
+    renderGrid();
+  });
+}
+if (els.sort) {
+  els.sort.addEventListener("change", () => {
+    state.sort = els.sort.value;
+    resetShown();
     renderGrid();
   });
 }
@@ -733,7 +1019,8 @@ if (els.more) {
     renderGrid();
   });
 }
-document.querySelector("#open-cart").addEventListener("click", () => openDrawer("cart"));
+const openCart = document.querySelector("#open-cart");
+if (openCart) openCart.addEventListener("click", () => openDrawer("cart"));
 const welcomeMeasure = document.querySelector("#welcome-measure");
 if (welcomeMeasure) welcomeMeasure.addEventListener("click", () => openDrawer("measure"));
 const measureBtn = document.querySelector("#measure-btn");
@@ -749,10 +1036,11 @@ if (location.hash === "#hits" && document.body.dataset.page !== "hits") {
 document.querySelectorAll("[data-close]").forEach((button) => {
   button.addEventListener("click", () => {
     const dialog = button.dataset.close === "product" ? els.product : els.cart;
-    dialog.close();
+    if (dialog) dialog.close();
   });
 });
 [els.product, els.cart].forEach((dialog) => {
+  if (!dialog) return;
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
@@ -766,33 +1054,12 @@ if (hero && els.heroPhoto && els.heroCaption) {
     : "";
   els.heroCaption.innerHTML = `${heroSwatch}<span>${esc(hero.title)}${hero.color ? " · " + esc(hero.color) : ""} · ${hero.from ? "от " : ""}${rub(hero.price)}</span>`;
 }
-const themeToggle = document.querySelector("#theme-toggle");
 
-function currentTheme() {
-  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-}
-
-function applyTheme(theme) {
-  const dark = theme === "dark";
-  if (dark) document.documentElement.dataset.theme = "dark";
-  else delete document.documentElement.dataset.theme;
-  try {
-    localStorage.setItem("lider-theme", dark ? "dark" : "light");
-  } catch (error) {}
-  if (themeToggle) {
-    themeToggle.setAttribute("aria-label", dark ? "Включить светлую тему" : "Включить тёмную тему");
-    themeToggle.title = dark ? "Светлая тема" : "Тёмная тема";
-  }
-}
-
-if (themeToggle) {
-  applyTheme(currentTheme());
-  themeToggle.addEventListener("click", () => {
-    applyTheme(currentTheme() === "dark" ? "light" : "dark");
-  });
-}
-
-els.priceDate.textContent = catalog.updated;
+if (els.priceDate) els.priceDate.textContent = catalog.updated;
 const modelCount = document.querySelector("#model-count");
-if (modelCount) modelCount.textContent = new Intl.NumberFormat("ru-RU").format(products.length);
+if (modelCount) {
+  const doors = products.filter((product) => DOOR_TOPS.has(topIdOf(product))).length;
+  modelCount.textContent = new Intl.NumberFormat("ru-RU").format(doors);
+}
 renderAll();
+}

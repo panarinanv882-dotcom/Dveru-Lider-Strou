@@ -20,7 +20,7 @@ window.HITS = [
           { sku: "033-1329", badge: "1" },
           { sku: "033-2270", badge: "2" },
           { sku: "033-1767", badge: "3" },
-          { sku: "033-1787", badge: "4" },
+          { sku: "033-1829", badge: "4" },
           { sku: "033-2466", badge: "5" },
         ],
       },
@@ -29,7 +29,7 @@ window.HITS = [
         series: "Thermo",
         text: "Для дома с улицы",
         items: [
-          { sku: "033-1807", badge: "1" },
+          { sku: "033-2646", badge: "1" },
           { sku: "033-2761", badge: "2" },
           { sku: "033-2682", badge: "3" },
         ],
@@ -39,8 +39,8 @@ window.HITS = [
         series: "Bravo Z",
         text: "С наружной панелью",
         items: [
-          { sku: "033-2781", badge: "1" },
-          { sku: "033-2417", badge: "2" },
+          { sku: "033-2784", badge: "1" },
+          { sku: "033-2418", badge: "2" },
           { sku: "033-2765", badge: "3" },
         ],
       },
