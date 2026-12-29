@@ -3,6 +3,11 @@
 *.xlsx
 *.xlsm
 
+# Ключ Telegram-бота. В репозиторий не кладём.
+telegram.local.txt
+.env
+.env.*
+
 Thumbs.db
 Desktop.ini
 .DS_Store
